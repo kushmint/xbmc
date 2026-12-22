@@ -28,6 +28,17 @@ Magisk module; installing Kodi afterward needs no additional reboot.
 Keep MediaCodec Surface hardware acceleration enabled. Kodi FEL uses Kodi’s
 standard audio engine. The player itself does not install kernel modules.
 
+## 4K chroma settings
+
+Kodi FEL **22.0 RC2 experimental.3** adds support for these options during MediaCodec Surface playback.
+
+On a Cube 3 with [Fire TV AV v0.2.11 or later](https://github.com/signde/firetv-passthrough#4k-chroma-settings), open **Picture filters**, enable the options you want and reboot the Cube. Both are off by default.
+
+- **Vertical chroma position** follows the placement specified in the video, including the enhancement layer during Dolby Vision FEL playback.
+- **Bypass deinterlacing for 4K** preserves fine color detail in progressive SDR and HDR10. It also skips the deinterlacer’s noise reduction and deblocking. Dolby Vision already bypasses this stage.
+
+These options apply to compatible, unencrypted 4K AVC and HEVC video. Playback continues normally if the module doesn’t provide the chroma helper.
+
 ## Audio setup
 
 Under **Settings → System → Audio → Passthrough output device**, select

@@ -409,6 +409,8 @@ bool CDVDVideoCodecAndroidMediaCodec::Open(CDVDStreamInfo &hints, CDVDCodecOptio
   m_opened = false;
   m_needSecureDecoder = false;
 #ifdef HAS_ANDROID_DVFELPLAY
+  m_chroma.Reset();
+  m_chromaChecked = false;
   m_fel.reset();
   m_felFailed = false;
   m_streamMetadata.reset();
@@ -1058,6 +1060,7 @@ FAIL:
 
 #ifdef HAS_ANDROID_DVFELPLAY
   m_fel.reset();
+  m_chroma.Reset();
 #endif
   m_bitstream.reset();
 
@@ -1096,6 +1099,7 @@ void CDVDVideoCodecAndroidMediaCodec::Dispose()
 #ifdef HAS_ANDROID_DVFELPLAY
   // Stop BL first, then release the EL decoder and display-owned buffers.
   m_fel.reset();
+  m_chroma.Reset();
 #endif
   ReleaseSurfaceTexture();
 
@@ -1202,6 +1206,25 @@ bool CDVDVideoCodecAndroidMediaCodec::AddData(const DemuxPacket &packet)
       }
 
 #ifdef HAS_ANDROID_DVFELPLAY
+      // Read the original base SPS before the FEL split. A flush/seek keeps the decoder.
+      if (!m_chromaChecked && iSize > 0)
+      {
+        m_chromaChecked = true;
+        if (CJNIBuild::DEVICE == "gazelle" && m_render_surface && !m_hints.cryptoSession &&
+            !m_needSecureDecoder && m_codecname.starts_with("OMX.amlogic.") &&
+            (m_hints.codec == AV_CODEC_ID_H264 || m_hints.codec == AV_CODEC_ID_HEVC) &&
+            m_chroma.Available("/dev/ftav_chroma.kodi", m_hints.width, m_hints.height))
+        {
+          const bool hevc = m_hints.codec == AV_CODEC_ID_HEVC;
+          int loc = -1;
+          if (m_bitstream)
+            loc = ftav::Sps::Location(m_bitstream->GetExtraData(), m_bitstream->GetExtraSize(), hevc);
+          if (loc < 0)
+            loc = ftav::Sps::Location(pData, std::min<size_t>(iSize, 65536), hevc);
+          m_chroma.Start(loc, m_hints.width, m_hints.height, m_mime == "video/dolby-vision",
+                         m_fel != nullptr);
+        }
+      }
       const uint8_t* felData = pData;
       if (m_fel)
       {

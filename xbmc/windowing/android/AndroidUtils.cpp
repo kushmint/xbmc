@@ -18,6 +18,7 @@
 
 #include "platform/android/activity/XBMCApp.h"
 
+#include <algorithm>
 #include <androidjni/MediaCodecInfo.h>
 #include <androidjni/MediaCodecList.h>
 #include <androidjni/View.h>
@@ -220,8 +221,18 @@ bool CAndroidUtils::ProbeResolutions(std::vector<RESOLUTION_INFO>& resolutions)
 
 bool CAndroidUtils::UpdateDisplayModes()
 {
+  const auto previousModes = s_res_displayModes;
   fetchDisplayModes();
-  return true;
+  return previousModes.size() != s_res_displayModes.size() ||
+         !std::equal(previousModes.begin(), previousModes.end(), s_res_displayModes.begin(),
+                     [](const RESOLUTION_INFO& previous, const RESOLUTION_INFO& current)
+                     {
+                       return previous.strId == current.strId &&
+                              previous.iScreenWidth == current.iScreenWidth &&
+                              previous.iScreenHeight == current.iScreenHeight &&
+                              previous.fRefreshRate == current.fRefreshRate &&
+                              previous.dwFlags == current.dwFlags;
+                     });
 }
 
 bool CAndroidUtils::IsHDRDisplay()
