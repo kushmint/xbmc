@@ -11,8 +11,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <string>
 
+#if defined(__ANDROID__)
 #include <sys/system_properties.h>
+#endif
 
 struct dvfp;
 
@@ -44,9 +47,7 @@ public:
   // current refresh rate instead.
   static bool RefreshRateSwitchSafe()
   {
-    char value[PROP_VALUE_MAX] = {};
-    return __system_property_get("debug.sf.early_gl_phase_offset_ns", value) > 0 &&
-           std::atoll(value) >= 4000000;
+    return std::atoll(Property("debug.sf.early_gl_phase_offset_ns").c_str()) >= 4000000;
   }
 
   Result Prepare(const uint8_t* input, size_t size, const uint8_t*& output, size_t& outputSize);
@@ -56,6 +57,17 @@ public:
   bool IsActive() const { return m_handle != nullptr; }
 
 private:
+  // Empty when unset (and in the host tests)
+  static std::string Property([[maybe_unused]] const char* name)
+  {
+#if defined(__ANDROID__)
+    char value[PROP_VALUE_MAX] = {};
+    if (__system_property_get(name, value) > 0)
+      return value;
+#endif
+    return {};
+  }
+
   dvfp* m_handle{nullptr};
   int m_width;
   int m_height;

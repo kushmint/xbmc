@@ -826,7 +826,7 @@ void CRenderManager::UpdateResolution()
       // CAndroidFEL::RefreshRateSwitchSafe), at 60 Hz none. Keep the current refresh rate
       // while FEL is active then.
       if (CJNIBuild::DEVICE == "jarvis2" &&
-          CServiceBroker::GetDataCacheCore().GetVideoFELStatus() == "FEL decoder active" &&
+          CServiceBroker::GetDataCacheCore().IsVideoFELActive() &&
           !CAndroidFEL::RefreshRateSwitchSafe())
       {
         keepRefreshRate = true;

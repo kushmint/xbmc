@@ -614,11 +614,11 @@ bool CDVDVideoCodecAndroidMediaCodec::Open(CDVDStreamInfo &hints, CDVDCodecOptio
         const bool notHasHDR10fallback =
             (m_hints.dovi.dv_profile == 4 || m_hints.dovi.dv_profile == 5);
 
-        // The onn 4K Pro (jarvis2) dvfel module sends FEL to displays without Dolby
-        // Vision as low-latency Dolby Vision signalled as HDR10, so profile 7 takes the
-        // FEL path there whatever the display reports. Single-layer profile 8 also
-        // takes the dvhe decoder there: it is shown as low-latency Dolby Vision too, and
-        // the generic HEVC decoder path drops about a third of the frames at 24 Hz.
+        // The onn 4K Pro (jarvis2) dvfel module sends Dolby Vision to displays without it
+        // as low-latency Dolby Vision signalled as HDR10. Android does not report that, so
+        // profiles 7 (FEL) and 8 take the Dolby Vision decoder there whatever the display
+        // reports. With the module's output off, libdvfelplay reports FEL as not available and
+        // they play as HDR10 as usual.
         bool felWithoutDisplayDovi{false};
 #ifdef HAS_ANDROID_DVFELPLAY
         felWithoutDisplayDovi = (m_hints.dovi.dv_profile == 7 || m_hints.dovi.dv_profile == 8) &&
@@ -645,6 +645,14 @@ bool CDVDVideoCodecAndroidMediaCodec::Open(CDVDStreamInfo &hints, CDVDCodecOptio
             convertDovi = false;
             doviZeroLevel5 = false;
             CLog::Log(LOGINFO, "MediaCodec: probing Profile 7 for Fire TV FEL");
+          }
+          else if (m_hints.dovi.dv_profile == 7 && !m_hints.cryptoSession &&
+                   CJNIBuild::DEVICE == "jarvis2")
+          {
+            // No FEL session (helper missing, or no render surface): nothing composes the
+            // enhancement layer on the onn 4K Pro, and an unconverted profile 7 RPU is then
+            // composed against a missing layer (green). Always convert to profile 8.1.
+            convertDovi = true;
           }
 #endif
 
