@@ -10,6 +10,9 @@
 
 #include "DVDStreamInfo.h"
 #include "DVDVideoCodec.h"
+#ifdef HAS_ANDROID_DVFELPLAY
+#include "FireTvChroma.h"
+#endif
 #include "cores/VideoPlayer/Buffers/VideoBuffer.h"
 #include "threads/SingleLock.h"
 #include "threads/Thread.h"
@@ -174,6 +177,8 @@ protected:
 
   std::unique_ptr<CBitstreamConverter> m_bitstream;
 #ifdef HAS_ANDROID_DVFELPLAY
+  ftav::Session m_chroma;
+  bool m_chromaChecked{false};
   std::unique_ptr<CAndroidFEL> m_fel;
   std::unique_ptr<CAndroidStreamMetadata> m_streamMetadata;
   bool m_felFallbackConvertDovi{false};

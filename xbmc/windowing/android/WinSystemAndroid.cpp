@@ -266,8 +266,13 @@ void CWinSystemAndroid::SetHdmiState(bool connected)
 
 void CWinSystemAndroid::UpdateDisplayModes()
 {
-  // re-fetch display modes
-  m_android->UpdateDisplayModes();
+  // A refresh-rate switch also sends this callback. Keep resolution indices stable
+  // unless the supported modes changed; playback may still be selecting a mode.
+  if (!m_android->UpdateDisplayModes())
+  {
+    CLog::LogF(LOGDEBUG, "supported display modes unchanged");
+    return;
+  }
 
   if (m_nativeWindow)
   {

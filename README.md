@@ -2,6 +2,7 @@
 
 Experimental Piers fork with hardware Dolby Vision Profile 7 FEL for Gazelle.
 Installs separately from official Kodi as **Kodi FEL** (`org.xbmc.kodi.fel`).
+Release **22.0 RC2 experimental.3** adds [optional 4K chroma settings](docs/README.FireTV-FEL.md#4k-chroma-settings) and keeps display mode indices stable during refresh-rate switches.
 See [compatibility, setup and known issues](docs/README.FireTV-FEL.md).
 Thanks to **djnice** for the Android FEL implementation adapted for this fork.
 Official Kodi information follows below.
